@@ -55,7 +55,7 @@ if __name__ == "__main__":
     ap.add_argument("--section")
     a = ap.parse_args()
     for r in search(a.question, a.pipeline, a.k, a.ticker, a.year, a.section):
-        print(f"[{r['ticker']}, {r['year']}, {r['section']}] score={r['score']:.3f}")
+        print(f"[{r['ticker']}, {r['year']}, {r['section']}] {r['chunk_id']} score={r['score']:.3f}")
         print(r["text"][:300].replace("\n", " "))
         print()
 
