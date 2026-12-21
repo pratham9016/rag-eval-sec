@@ -1,6 +1,19 @@
 import csv
 import json
 import re
+
+import re
+
+NAMES = {"NVDA": ["NVIDIA"], "AAPL": ["Apple"], "MSFT": ["Microsoft"],
+         "GOOGL": ["Google", "Alphabet"], "META": ["Meta"], "TSLA": ["Tesla"],
+         "AMD": ["AMD"], "SMCI": ["Super Micro", "SMCI"],
+         "HOOD": ["Robinhood", "HOOD"], "PLTR": ["Palantir", "PLTR"]}
+
+def strip_name(q, ticker):
+    for n in NAMES[ticker]:
+        q = re.sub(rf"\b{re.escape(n)}(?:'s)?\b", "the company", q, flags=re.I)
+    return q
+
 from pathlib import Path
 
 from retrieve import search
@@ -28,7 +41,7 @@ def first_hit_rank(snippet, results):
 def run(pipeline, questions):
     rows = []
     for q in questions:
-        res = search(q["question"], pipeline, k=max(KS), ticker=q["ticker"], year=q["year"])
+        res = search(strip_name(q["question"], q["ticker"]), pipeline, k=max(KS), ticker=q["ticker"], year=q["year"])
         rows.append({"id": q["id"], "type": q["type"], "pipeline": pipeline,
                      "rank": first_hit_rank(q["gold_snippet"], res)})
     return rows
