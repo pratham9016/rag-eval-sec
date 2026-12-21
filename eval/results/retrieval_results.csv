@@ -1,0 +1,11 @@
+id,type,pipeline,rank
+q01,fact,A,2
+q02,numeric,A,
+q03,fact,A,1
+q04,fact,A,
+q06,fact,A,1
+q01,fact,B,1
+q02,numeric,B,
+q03,fact,B,1
+q04,fact,B,
+q06,fact,B,
