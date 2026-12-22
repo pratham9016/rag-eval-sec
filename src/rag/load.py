@@ -37,7 +37,7 @@ def main():
     model = SentenceTransformer(MODEL)
     with connect() as conn:
         register_vector(conn)
-        for name in ["A", "B"]:
+        for name in ["C"]:
             load_pipeline(name, model, conn)
         n = conn.execute("SELECT pipeline, count(*) FROM chunks GROUP BY pipeline ORDER BY 1").fetchall()
     print("rows in database:", n)

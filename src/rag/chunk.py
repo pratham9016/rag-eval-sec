@@ -13,18 +13,22 @@ def n_tokens(text):
     return len(ENC.encode(text))
 
 
-def chunk_fixed(text):
-    """Pipeline A: slide a 500-token window forward 450 tokens at a time."""
+def chunk_fixed(text, size=SIZE, overlap=OVERLAP):
+    """Pipeline A: slide a window forward (size - overlap) tokens at a time."""
     ids = ENC.encode(text)
-    step = SIZE - OVERLAP
+    step = size - overlap
     chunks, i = [], 0
     while i < len(ids):
-        chunks.append(ENC.decode(ids[i:i + SIZE]))
-        if i + SIZE >= len(ids):
+        chunks.append(ENC.decode(ids[i:i + size]))
+        if i + size >= len(ids):
             break
         i += step
     return chunks
 
+
+def chunk_small(text):
+    """Pipeline C: same as A but 200-token windows with 30 overlap."""
+    return chunk_fixed(text, size=200, overlap=30)
 
 def chunk_paragraphs(text):
     """Pipeline B: pack whole lines together until ~500 tokens, never cut inside one."""
@@ -48,7 +52,7 @@ def chunk_paragraphs(text):
 
 
 def main():
-    for name, fn in [("A", chunk_fixed), ("B", chunk_paragraphs)]:
+    for name, fn in [("A", chunk_fixed), ("B", chunk_paragraphs), ("C", chunk_small)]:
         out = PROCESSED / f"chunks_{name}.jsonl"
         total, tokens = 0, 0
         with out.open("w") as f:

@@ -42,7 +42,7 @@ def first_hit_rank(snippet, results):
 def run(pipeline, questions):
     rows = []
     for q in questions:
-        res = hybrid_search(strip_name(q["question"], q["ticker"]), pipeline, k=max(KS), ticker=q["ticker"], year=q["year"])
+        res = search(strip_name(q["question"], q["ticker"]), pipeline, k=max(KS), ticker=q["ticker"], year=q["year"])
         rows.append({"id": q["id"], "type": q["type"], "pipeline": pipeline,
                      "rank": first_hit_rank(q["gold_snippet"], res)})
     return rows
@@ -62,7 +62,7 @@ def main():
           f"({len(allq) - len(questions)} skipped: unanswerable or not filled in)\n")
     RESULTS.mkdir(parents=True, exist_ok=True)
     everything = []
-    for p in ["A", "B"]:
+    for p in ["A", "B", "C"]:
         rows = run(p, questions)
         everything += rows
         print(f"Pipeline {p}: " + "  ".join(f"{k}={v:.2f}" for k, v in summarize(rows).items()))

@@ -11,3 +11,19 @@
 #18 Dec 2026 - 
 --I started today by doing the retrieval method and I asked for NVDA's supply chain risk and the top 2 results were just intro MD&A, because only the words matched not the real info. Now I will limit the search and see what happens. 
 --Then the top 3 were export controls and demand, not supply chain, and the scores were almost the same (0.758 vs 0.750). With k=10 the real answer ("We depend on foundries to manufacture our wafers") showed up at rank 9, even though "supply chain" appears 25 times in the filing. So the info is there but the ranking is weak. Might try adding keyword search later.
+--Switched to a free local model (llama3.2 through Ollama) for answer generation since I want the whole project at $0. Wrote generate.py to send the retrieved chunks to it and cite sources, still waiting on the model download (hotspot is slow lol).
+
+#19 Dec 2026 
+-- Got generation working with llama3.2 locally. It answered the NVIDIA supply chain question from 5 chunks but only cited once at the top, and a couple of the points (product defects, customer demand) aren't really supply chain. Garbage in, garbage out from the weak retrieval ranking.
+--Retrieval works well on specific questions (asking about foundries gave the right chunk at 0.727 vs 0.570 for the next one) but badly on broad ones ("supply chain risks" gave scores that were all about the same). So how the question is worded matters a lot.
+--Tested generation 3 ways. With the filing chunks it answered with some off-topic points and one citation at the top. With no documents it gave a confident, generic answer (mentions TSMC and gallium nitride) that I can't verify from the filings. On the Apple Mars question it correctly said it couldn't find it. Need many more test questions to know how often that holds.
+
+#21 Dec 2026 
+-- Ran my first retrieval eval on 5 NVDA questions. A got Hit@3 of 0.60 and B got 0.40, but both missed the workforce and stock options questions in the top 10. Need to figure out if it's the chunking or my wording. Too few questions to say which pipeline is better.
+--Found my first real failure mode. My workforce question missed in the top 10 even when I reworded it. The chunk with "42,000 employees" is mostly about export controls and regulation, and the employee sentence is at the very end after a "Human Capital Management" heading. So the chunk's meaning is "regulation", not "employees". Chunking doesn't respect topic changes. Ideas to try: smaller chunks, or starting a new chunk at each heading, and adding keyword search.
+--Added 51 more test questions, 57 total. First real eval: A gets Hit@10 of 0.48 and B gets 0.43. Both are bad, and over half the questions find nothing in the top 10, so next I'm figuring out why.
+--Noticed SMCI questions all returned the same junk table chunk because the company name in the question matched footer text. Already filtering by ticker, so I strip the company name from the query. A Hit@10 went from 0.48 to 0.65.
+
+#22 Dec 2026 
+-- Still trying to figure out what the problem is but tried hybrid BM25 + vector search. No real gain as such(A Hit@10 0.65 to 0.65, MRR 0.39 to 0.36), so I'm not using it. Keyword matching wasn't the problem.
+--Tried 200-token chunks (pipeline C). No clear win over A and B (Hit@10 0.61 vs 0.65, MRR 0.38 vs 0.39). Eight questions fail on all three pipelines, so I'm going to look at those by hand.
