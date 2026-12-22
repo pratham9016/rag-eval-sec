@@ -228,3 +228,8 @@ data/processed/
 # Streamlit agent skills
 .agents/
 .claude/
+
+# Local files
+.DS_Store
+.vscode/
+eval/misses.txt
