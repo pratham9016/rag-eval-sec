@@ -1,6 +1,7 @@
 import csv
 import json
 import re
+from hybrid import hybrid_search
 
 import re
 
@@ -41,7 +42,7 @@ def first_hit_rank(snippet, results):
 def run(pipeline, questions):
     rows = []
     for q in questions:
-        res = search(strip_name(q["question"], q["ticker"]), pipeline, k=max(KS), ticker=q["ticker"], year=q["year"])
+        res = hybrid_search(strip_name(q["question"], q["ticker"]), pipeline, k=max(KS), ticker=q["ticker"], year=q["year"])
         rows.append({"id": q["id"], "type": q["type"], "pipeline": pipeline,
                      "rank": first_hit_rank(q["gold_snippet"], res)})
     return rows
