@@ -30,14 +30,15 @@ def norm(s):
     s = s.replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
     return re.sub(r"\s+", " ", s).strip().lower()
 
-
-def first_hit_rank(snippet, results):
-    """Position (1 = best) of the first retrieved chunk containing the snippet, else None."""
-    target = norm(snippet)
+def first_hit_rank(snippets, results):
+    """Position (1 = best) of the first chunk containing ANY accepted snippet, else None."""
+    targets = [norm(s) for s in snippets if s]
     for rank, r in enumerate(results, 1):
-        if target in norm(r["text"]):
+        text = norm(r["text"])
+        if any(t in text for t in targets):
             return rank
     return None
+
 
 
 def run(pipeline, questions):
@@ -45,7 +46,7 @@ def run(pipeline, questions):
     for q in questions:
         res = rerank_search(strip_name(q["question"], q["ticker"]), pipeline, k=max(KS), ticker=q["ticker"], year=q["year"])
         rows.append({"id": q["id"], "type": q["type"], "pipeline": pipeline,
-                     "rank": first_hit_rank(q["gold_snippet"], res)})
+                     "rank": first_hit_rank([q["gold_snippet"]] + q.get("gold_alt", []), res)})
     return rows
 
 
