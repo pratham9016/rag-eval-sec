@@ -225,3 +225,6 @@ __marimo__/
 .env
 data/raw/
 data/processed/
+# Streamlit agent skills
+.agents/
+.claude/

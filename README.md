@@ -1,3 +1,5 @@
+# rag-eval-sec
+
 # RAG With Evaluations: Q&A over SEC 10-K filings
 
 Ask plain-English questions about 10 public companies' annual reports and get answers with citations like `[NVDA, 2026, Risk Factors]`. The main goal of this project is not the chatbot. It is **measuring** how well retrieval works and testing which changes actually help.
@@ -100,12 +102,6 @@ python src/rag/parse.py
 python src/rag/chunk.py
 python src/rag/load.py
 python src/rag/evaluate.py
-```
-
-To try the demo app (needs the database and Ollama running):
-
-```
-streamlit run src/rag/app.py
 ```
 
 Needs a `.env` file with `SEC_USER_AGENT` (your name and email, required by the SEC) and `DATABASE_URL`. Use `python src/rag/generate.py --help` for asking questions.
