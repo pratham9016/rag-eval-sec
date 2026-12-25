@@ -27,3 +27,6 @@
 #22 Dec 2026 
 -- Still trying to figure out what the problem is but tried hybrid BM25 + vector search. No real gain as such(A Hit@10 0.65 to 0.65, MRR 0.39 to 0.36), so I'm not using it. Keyword matching wasn't the problem.
 --Tried 200-token chunks (pipeline C). No clear win over A and B (Hit@10 0.61 vs 0.65, MRR 0.38 vs 0.39). Eight questions fail on all three pipelines, so I'm going to look at those by hand.
+-- Oh my! It is taking forever to find that. Went through the 8 questions that fail on all pipelines by hand. 3 were fine retrievals where my gold snippet was too narrow, 1 was a bad broad question, and 4 were real misses on generic questions like 'who are the customers'. Next I'm trying a reranker.
+--Finally! Added a cross-encoder reranker (rerank top 30). Hit@3 on A went from 0.41 to 0.50 and on B from 0.37 to 0.52. Hit@1 didn't change. All three chunk sizes now score about the same, so I'm going with A. 
+-- Fixed my scoring so a question can accept more than one valid passage (9 questions got alternates). Final: pipeline A + stripped names + reranker gets Hit@10 0.76, MRR 0.43. Baseline was 0.48 and 0.27.
